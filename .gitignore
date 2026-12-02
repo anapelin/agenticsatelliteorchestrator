@@ -146,6 +146,7 @@ data/candidate_numeric_evidence_*/
 data/provisional_scores_*/
 data/evaluation_prepared_*/
 figs/*
+!figs/wildfire_orchestration.png
 !figs/eva_fig.png
 !figs/size_vs_score.png
 
