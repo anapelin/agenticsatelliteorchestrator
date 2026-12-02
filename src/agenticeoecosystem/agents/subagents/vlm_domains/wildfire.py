@@ -1,12 +1,16 @@
 from agenticeoecosystem.agents.subagents.vlm_domains._types import VLMDomain
 
-_GUIDANCE = """\
-Apply this when asked about wildfires, smoke, or burned areas — only
-visually observable cues apply, not thermal/SWIR/radar signals read
-directly. This image set is pulled from live fire-alert satellite passes
-and is NOT visually uniform from image to image — first work out which of
-these three regimes the image is in, since what smoke and burn scar look
-like differs between them:
+# Shared wildfire visual knowledge. Also re-exported as
+# sub_agent_vlm._VLM_WILDFIRE_KNOWLEDGE and embedded verbatim in the alert
+# experiment prompts (multi_agent_alert*.py) — keep it byte-stable.
+WILDFIRE_KNOWLEDGE = """
+Wildfire domain knowledge (apply when asked about wildfires, smoke, or burned
+areas — visually observable cues and thermal/IR brightness-temperature
+imagery apply; radar/SAR imagery is out of scope for now: do not infer fire,
+smoke or burn scar from it). This image set is pulled from live fire-alert
+satellite passes and is NOT visually uniform from image to image — first
+work out which of these regimes the image is in, since what smoke and burn
+scar look like differs between them:
 - Clear daytime: ordinary natural colors — green/brown vegetation and soil,
   blue water, white puffy clouds. The majority case.
 - Smoke-hazed daytime: thick smoke aerosols scatter and redden sunlight, so
@@ -19,6 +23,14 @@ like differs between them:
   this is city/town lighting, not fire, cloud, or smoke — and (b) soft
   diffuse white/lavender blooms, which are clouds lit by moonlight/airglow.
   Burn scars are invisible at night; don't claim to see one in this regime.
+- Thermal / IR (brightness-temperature composites such as SLSTR S7/F1,
+  SEVIRI IR3.9, FCI IR3.8): a colormap of temperature, not a photograph,
+  usable day and night. An active fire is a compact spot of a few pixels
+  clearly hotter (brighter on the colormap) than everything around it. By
+  day sun-heated land can make the whole background warm — a uniformly
+  warm background is NOT fire. At night any compact hot spot on the cold
+  background is a fire. Pixels are coarse (1-3 km), so location is
+  approximate. Smoke and burn scars are generally not visible here.
 
 A wildfire scene can show three independent visual features. When asked to
 assess wildfire presence, explicitly consider each rather than giving a
@@ -56,6 +68,9 @@ finding by itself — a burn scar means a fire happened here, even if nothing
 is burning right now. Don't require active flame or smoke on top of it
 before you're willing to say a wildfire is evident, and don't let "the fire
 isn't currently active" soften a clear burn-scar identification into a "no."
+"""
+
+_GUIDANCE = WILDFIRE_KNOWLEDGE.strip() + """
 
 If this domain is active, state your findings in your own response text,
 then transfer control back to the orchestrator instead of giving the user a

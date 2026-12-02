@@ -5,12 +5,16 @@ models/
 # data/
 data/ImpactMesh-Fire/
 /data/archive/
+hfdata/
 
 .env
 script.sh
 output/
 tool_output/
 data/visual_tasks/images/
+data/fires_leo_data/
+experiments/
+
 
 # Local agent setup and generated rubric comparison reports.
 .agents/
@@ -54,6 +58,9 @@ test_eve_retrieval_mcp.py
 
 test_eve.py
 test_eve_auth.py    
+
+# Dataset
+s3_firepatch/
 
 # logs/
 *.sif
@@ -168,5 +175,5 @@ data/archive/tasks_20261013/rubric_rerun_audit/
 # Wildfire analysis local inputs and outputs.
 scripts/vlm.sh
 data/visual_tasks/context/knowledge.tex
-data/visual_tasks/labels/FireImages-Jul-Aug.json
+# data/visual_tasks/labels/FireImages-Jul-Aug.json
 src/agenticeoecosystem/evaluation/confidence_evaluation.py

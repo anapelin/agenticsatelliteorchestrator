@@ -40,6 +40,7 @@ from google.adk.tools.mcp_tool import McpToolset
 from google.adk.tools.mcp_tool.mcp_session_manager import StdioConnectionParams
 from mcp import StdioServerParameters
 
+from agenticeoecosystem.agents.subagents.vlm_domains.wildfire import WILDFIRE_KNOWLEDGE
 from agenticeoecosystem.agents.subagents.vlm_domains import (
     extract_domain_marker,
     get_domain,
@@ -118,6 +119,19 @@ def _log_domain_marker(
 
 _VLM_SYSTEM_PROMPT = _build_vlm_instruction()
 
+# Names used by the wildfire alert experiments (multi_agent_alert*.py).
+_VLM_TOOL_RULES = _VLM_BASE_PROMPT
+_VLM_WILDFIRE_KNOWLEDGE = WILDFIRE_KNOWLEDGE
+
+# Used instead of the domain catalog by a standalone instance (no
+# orchestrator in its session to hand back to).
+_VLM_DIRECT_ANSWER_RULE = """\
+- Once you have loaded the image(s), answer the request directly in your
+  response text, in the format it asks for. There is no other agent in this
+  conversation: do not try to transfer control or call any tool other than
+  `resolve_images` and `load_images`.
+"""
+
 toolset = [
     McpToolset(
         connection_params=StdioConnectionParams(
@@ -150,6 +164,24 @@ def _fetch_agent(toolset: list) -> Optional[Agent]:
         # gets transferred control with no idea what to do). Do NOT set it
         # here; the per-image token cost is instead controlled in load_images
         # (vlm_tools/server.py), which downscales before base64-encoding.
+    )
+
+
+def make_standalone_vlm_agent() -> Optional[Agent]:
+    """A second vlm_agent instance with no parent agent, for callers that run
+    the VLM in its own session (one image, no shared history) instead of
+    reaching it by transfer from the orchestrator. Without a parent ADK
+    injects no transfer_to_agent tool, and the prompt tells it to answer
+    directly instead of handing back."""
+    if not toolset:
+        logger.warning("Standalone VLM agent not initialized due to missing toolset.")
+        return None
+    return Agent(
+        model=vlm,
+        name="vlm_agent",
+        description="Describes and interprets one image per session, on its own.",
+        instruction=_VLM_TOOL_RULES + _VLM_DIRECT_ANSWER_RULE + _VLM_WILDFIRE_KNOWLEDGE,
+        tools=toolset,
     )
 
 

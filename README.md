@@ -103,6 +103,40 @@ Configure `.env` for your model provider and required data services. See the
 [setup guide](docs/benchmarking/candidate_reruns.md) and
 [detailed server configuration](docs/project_guide.md#mcp-servers).
 
+### Data: ImpactMesh-Fire (only needed to build event cubes)
+
+`eventcube` (`python -m eventcube <event>`) takes each event's AOI, UTM zone, timestamps and its
+Sentinel-1/2, burn-mask and DEM reference layers from
+[ImpactMesh-Fire](https://huggingface.co/datasets/ibm-esa-geospatial/ImpactMesh-Fire) (IBM / DLR / ESA Φ-lab,
+CC-BY 4.0). It expects the extracted samples in `data/ImpactMesh-Fire/data/{S2L2A,S1RTC,MASK,DEM}/`
+(`IMPACTMESH_DIR` in `eventcube/config.py`). The dataset is not in git. Running the experiments on cubes that
+already exist in `output/eventcube/` does **not** need it.
+
+Download it from the repo root (`agenticeoecosystem/`). That's ~45 GB once extracted; the tars need the same
+space again until step 3. All three splits are needed because events are spread across them. `S2RGB` is skipped
+because eventcube doesn't use it:
+
+```bash
+# 1. Download the four modalities eventcube uses, pinned to the revision the cubes were checked against
+hf download ibm-esa-geospatial/ImpactMesh-Fire --repo-type dataset \
+    --revision 00c6719952d591a7dcf6a8bfc1a245f2694c5e29 \
+    --include "*/S2L2A.tar" "*/S1RTC.tar" "*/MASK.tar" "*/DEM.tar" "split/*" "README.md" \
+    --local-dir data/ImpactMesh-Fire
+
+# 2. Extract every split into the shared per-modality folders
+mkdir -p data/ImpactMesh-Fire/data
+for f in data/ImpactMesh-Fire/*/*.tar; do
+  echo "Extracting $f"
+  tar -xf "$f" -C data/ImpactMesh-Fire/data
+done
+
+# 3. Remove the tars
+rm -r data/ImpactMesh-Fire/train data/ImpactMesh-Fire/val data/ImpactMesh-Fire/test
+```
+
+Check: `ls data/ImpactMesh-Fire/data/S2L2A | wc -l` should give 16512 (`*_S2L2A.zarr.zip` samples).
+`hf` comes with `huggingface_hub` (installed by `uv sync`; use `uv run hf ...` if it's not on your PATH).
+
 ## Generate candidate answers
 
 Run a model through the multi-agent pipeline:
