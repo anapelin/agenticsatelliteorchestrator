@@ -1,8 +1,7 @@
 # Agentic Satellite Orchestrator for Wildfires
 
-A multi-agent system that looks at a satellite image of a suspected wildfire,
-decides what the image does and does not prove, and plans which satellite
-should observe the area next.
+A multi-agent system that looks at orchestrates active wildfire confirmation between different satellites. It gets a trigger, looks at a satellite image of a suspected wildfire,
+decides what the image does and does not prove, and plans which satellite should observe the area next. At the end, it provides a ground alert or drops the investigation if the evidence was insufficient to confirm the fire.
 
 ![Wildfire orchestration: orchestrator agent, VLM agent, satellite capability matrix and TLE agent](figs/wildfire_orchestration.png)
 
